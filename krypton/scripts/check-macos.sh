@@ -29,6 +29,10 @@ case "$version" in
   'kcc version '*) ;;
   *) echo "Not the Krypton compiler: $version" >&2; exit 2 ;;
 esac
+if [[ "$version" != 'kcc version 2.4.9' ]]; then
+  echo "Warning: certified probe baseline is macOS arm64 2.4.9; running on '$version'." >&2
+  echo "A probe failure here may be revision-specific. Record the version with the result." >&2
+fi
 skill_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 work="$(mktemp -d "${TMPDIR:-/tmp}/klang-macos.XXXXXX")"
 trap 'rm -rf "$work"' EXIT

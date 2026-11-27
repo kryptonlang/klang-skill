@@ -319,9 +319,27 @@ kcc --version
 kcc --help
 ```
 
-Release-specific limits in this skill were observed on **2.4.8** (macOS
-arm64). A newer checkout may fix closures, stdlib bugs, or import behavior.
-Re-test before carrying a workaround forward.
+Release-specific limits in this skill were observed on **2.4.8** and the
+certified probe baseline is **2.4.9** (macOS arm64). A newer checkout may fix
+closures, stdlib bugs, or import behavior. Re-test before carrying a workaround
+forward.
+
+### `check-macos.sh` fails on a 2.5.0-alpha checkout
+
+Observed on a local `~/Documents/GitHub/krypton` driver reporting
+`kcc version 2.5.0-alpha`: the `data` probe passes, but the Objective-K `model`
+probe exits with status **138** (`Probe did not pass: model (status 138)`).
+This is a finding about that development revision, not evidence that 2.4.9 is
+broken.
+
+- Record `kcc --version`, `KRYPTON_ROOT`, and the failing probe name with the
+  result; the runner now prints a version-mismatch warning before probing.
+- Do not relax the probe or claim parity from a compile-only check. Use the
+  certified 2.4.9 root when the result must match this skill's baseline.
+- For generated source, use `~/Documents/GitHub/harness` with
+  `--no-skill-script` if you only want isolated compile/run scoring.
+- Re-run the full probe after the compiler revision changes; do not carry the
+  failure forward as a permanent limitation.
 
 ## Debug checklist
 

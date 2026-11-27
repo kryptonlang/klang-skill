@@ -14,6 +14,8 @@ metadata:
   companion-skill: caveman
   macos-baseline: "2.4.9"
   verified-date: "2026-11-07"
+  observed-revision: "2.5.0-alpha"
+  updated-date: "2026-11-26"
 ---
 
 # Krypton
@@ -22,9 +24,16 @@ Krypton, KryptScript, and Objective-K use the same self-hosted compiler.
 Normal builds emit machine code, not C. Objective-K replaces Objective-C
 source/compilation, not Apple's AppKit, Foundation, or libobjc runtime.
 
-Verified baseline: **macOS arm64 2.4.9**. Published Linux x86_64 is 2.4.4,
-Windows x86_64 is 2.3.0; editor VSIX is 2.4.8. These are separate versions,
-not evidence of runtime/API parity. Recheck when targeting another revision.
+Verified baseline: **macOS arm64 2.4.9**. Linux is moving toward the unreleased
+2.5.0-alpha line; some Linux/KryptOS images and `libobjk` documentation still
+report 2.4.4-era drivers. A local `~/Documents/GitHub/krypton` checkout may now
+report **2.5.0-alpha** on macOS arm64 too: treat it as a development revision,
+not a replacement baseline. The certified 2.4.9 probes are not guaranteed to
+pass there (see `references/troubleshooting.md`). Linux AArch64 support is
+expected imminently but is not a released parity baseline yet. Windows x86_64
+remains 2.3.0; editor VSIX is 2.4.8. These are separate versions, not evidence
+of runtime/API parity. Check the actual driver, frontend, backend, and
+`KRYPTON_ROOT` together.
 
 Source: <https://github.com/t3m3d/krypton> · Site: <https://krypton-lang.org>
 
@@ -47,6 +56,7 @@ Source: <https://github.com/t3m3d/krypton> · Site: <https://krypton-lang.org>
 | Native UI and K-owned objects | [objective-k.md](references/objective-k.md) |
 | AppKit controls, exact callback ABIs, lifetimes | [appkit-controls.md](references/appkit-controls.md) |
 | New Apple bindings, native messages, graphics ABI | [macos-ffi.md](references/macos-ffi.md) |
+| macOS/Linux/Windows boundaries, Socam, Choc, libobjk | [platforms.md](references/platforms.md) |
 | Bundles, signatures, notarization, release artifacts | [macos-release.md](references/macos-release.md) |
 | Failure symptoms and older-release workarounds | [troubleshooting.md](references/troubleshooting.md) |
 
@@ -91,6 +101,10 @@ Source: <https://github.com/t3m3d/krypton> · Site: <https://krypton-lang.org>
   pipeline; do not add a C/Clang application build path.
 - `--kbi` is an opt-in macOS arm64 ABI mode. It is not enabled by default and
   is not a cross-platform parity claim.
+- `KRYPTON_TARGET=linux_x86_64` is a target hint, not a replacement for the
+  correct Linux seed/backend. In Docker Desktop on Apple Silicon, `uname -m`
+  can report the ARM64 VM kernel while the userland and compiler are x86_64;
+  verify binaries with `file`.
 
 ## Working Program
 
@@ -155,6 +169,51 @@ Closing a window need not exit the app. Always provide Quit. Menus using native
 selectors are macOS-specific. APIs named `ok*` are not automatically portable:
 confirm the Windows/Linux adapter actually implements them before promising it.
 
+### Platform split
+
+- **macOS arm64:** Objective-K plus `k:okui`/Choc bridges to Apple `libobjc`,
+  Foundation, and AppKit. No `.m`/`.mm` source or generated Objective-C is
+  part of the application build. `socam` is a separate macOS helper and bridge,
+  not the compiler runtime.
+- **Linux x86_64:** ordinary Krypton uses the static ELF backend and direct
+  syscalls. `libobjk` is a separate Linux-only Objective-K runtime extraction
+  for K-owned objects, dispatch, protocols, witness tables, text, ownership,
+  and observers. It does not provide AppKit; Choc/SmackUI remain responsible
+  for rendering and window/input integration.
+- **Windows x86_64:** the supported baseline is Krypton/KryptScript with the
+  PE/COFF backend and native runtime DLL. Objective-K and Choc are not at
+  macOS parity; do not import macOS runtime or AppKit bindings into Windows.
+- **KryptScript:** `.ks` uses the same compiler and runtime contracts. It is a
+  source/script form, not a separate compiler; use `kr` where the package
+  provides it.
+
+## Model-Assisted Krypton Work
+
+When generating or fine-tuning code for Krypton, score generated source by
+compiling and running it; do not trust prose similarity or syntax-only checks.
+The local offline harness lives at `~/Documents/GitHub/harness`:
+
+```sh
+cd ~/Documents/GitHub/harness
+export KRYPTON_ROOT="/absolute/path/to/krypton"
+python3 harness.py probe                    # toolchain smoke check
+python3 harness.py context --out CONTEXT.md  # pack these references for RAG
+python3 harness.py run tasks/core.jsonl tasks/edge.jsonl --candidates DIR \
+  --cache /tmp/klang-cache --out results.json --md results.md
+python3 harness.py compare baseline.json candidate.json
+python3 harness.py export-sft tasks/core.jsonl --results results.json --out sft.jsonl
+python3 -m unittest discover -s tests       # harness self-tests
+```
+
+`context` produces a single markdown pack of these skill references for
+retrieval-augmented prompting. `run` compiles and executes each candidate with
+a pinned driver in a fresh temp directory, checks stdout/exit contracts, and
+reports `pass`, `compile_error`, `runtime_error`, `output_mismatch`, `timeout`,
+`missing_source`, or `harness_error`. Advisory lint flags common
+cross-language mistakes (`-> void`, `is not`, reserved bindings) but never
+substitutes for a compile-and-run check. Keep generated-code claims tied to
+the exact checkout, driver version, and `KRYPTON_ROOT` recorded in the report.
+
 ## Verify Before Claiming Success
 
 The package includes tested, copyable Krypton probes and a macOS-only runner:
@@ -168,6 +227,9 @@ Run from the skill repository, or use the runner's absolute path. It compiles
 and executes data, model, process and Foundation probes, compile-checks the GUI,
 and does not install software, sign releases, launch a GUI or contact a network.
 Optional `--bundle` checks bundling when the chosen root has the helper source.
+On a 2.5.0-alpha checkout it warns about the version mismatch; a probe failure
+there is a finding about that revision, not proof that 2.4.9 is broken. For
+generated source, use the compile/run harness described above.
 
 Validate actual interaction separately: type/edit/paste, click, resize, select
 rows, test native arrow fallback and Quit as relevant. Report compile checks,
