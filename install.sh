@@ -8,6 +8,8 @@ set -euo pipefail
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 SOURCE="$HERE/krypton"
 SKILL_NAME="krypton"
+COMPANION_SOURCE="$HERE/kryptos"
+COMPANION_NAME="kryptos"
 CAVEMAN_NAME="caveman"
 
 SCOPE="global"
@@ -22,10 +24,12 @@ AGENTS="opencode,claude,codex,freebuff"
 
 usage() {
     cat <<'EOF'
-Install the Krypton skill for coding agents.
+Install the Krypton and KryptOS Apps skills for coding agents.
 
 Usage:
   ./install.sh [options]
+
+Installs both krypton (macOS/language) and kryptos (KryptOS Linux).
 
 Options:
   --global                 Install for the current user (default)
@@ -53,7 +57,7 @@ Project targets:
   Codex      <project>/.codex/skills
   Freebuff   <project>/.agents/skills
 
-The Krypton skill loads the caveman skill when available. Auto mode installs
+The skills load the caveman skill when available. Auto mode installs
 caveman only for OpenCode and Freebuff, because Claude Code and Codex normally
 already get it as a plugin.
 EOF
@@ -127,6 +131,10 @@ done
 
 if [[ ! -d "$SOURCE" ]]; then
     echo "install.sh: missing skill directory: $SOURCE" >&2
+    exit 1
+fi
+if [[ ! -d "$COMPANION_SOURCE" ]]; then
+    echo "install.sh: missing skill directory: $COMPANION_SOURCE" >&2
     exit 1
 fi
 
@@ -248,8 +256,9 @@ caveman_source() {
     return 1
 }
 
-echo "Krypton skill installer"
+echo "Krypton + KryptOS Apps skill installer"
 echo "  source: $SOURCE"
+echo "  source: $COMPANION_SOURCE"
 echo "  scope:  $SCOPE"
 if [[ "$SCOPE" == "project" ]]; then
     echo "  project: $PROJECT_DIR"
@@ -261,6 +270,7 @@ if [[ "$UNINSTALL" == "1" ]]; then
         root="$(target_dir "$agent")"
         echo "$agent:"
         uninstall_one "$SOURCE" "$SKILL_NAME" "$root"
+        uninstall_one "$COMPANION_SOURCE" "$COMPANION_NAME" "$root"
         uninstall_one "" "$CAVEMAN_NAME" "$root"
     done
     exit 0
@@ -281,6 +291,7 @@ for agent in opencode claude codex freebuff; do
     root="$(target_dir "$agent")"
     echo "$agent:"
     install_one "$SOURCE" "$SKILL_NAME" "$root"
+    install_one "$COMPANION_SOURCE" "$COMPANION_NAME" "$root"
 
     if [[ "$WITH_CAVEMAN" == "all" ]]; then
         install_one "$CAVEMAN_PATH" "$CAVEMAN_NAME" "$root"
@@ -297,5 +308,5 @@ for agent in opencode claude codex freebuff; do
 done
 
 echo
-echo "Done. Restart or reload the agent if it does not discover the skill."
-echo "Try: \"use the krypton skill\" or /skill:krypton."
+echo "Done. Restart or reload the agent if it does not discover the skills."
+echo "Try: \"use the krypton skill\" or \"use the kryptos skill\"."

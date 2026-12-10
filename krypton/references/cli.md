@@ -42,8 +42,21 @@ not gain these fixes through a stdlib override; rebuild or install the driver.
 | `kcc --aarch64 file.k -o out` | Linux: cross-compile to static aarch64 ELF |
 | `kcc --target T file.k` | Target selection; support/SDK requirements differ by host, see macOS notes |
 | `kcc --subsystem console\|windows` | Windows subsystem |
-| `kr file.ks` | Run a KryptScript file; auto-wraps bare statements |
-| `kr` | Interactive REPL |
+| `kr file.ks [args...]` | Run a KryptScript file; auto-wraps bare statements, forwards args to `arg(n)` |
+| `kr -c 'code' [args...]` | Run a one-liner (auto-wrapped like files) |
+| `kr - [args...]` | Run a script read from stdin |
+| `kr` | Interactive REPL (accumulating; `import`/`func`/`let` remembered, Ctrl-C keeps state) |
+| `kr --version` | kcc version + compile-cache location |
+| `kr --help` / `kr -h` | Runner help (POSIX + Windows) |
+| `kr --clear-cache` | Drop cached compiled scripts |
+
+`kr` compiles to a native binary (Mach-O on macOS arm64, ELF on Linux)
+and execs it directly — it does not rely on `kcc -r` arg forwarding.
+Scripts are cached by content hash under
+`${XDG_CACHE_HOME:-~/.cache}/krypton/kr/` (`KR_NO_CACHE=1` disables).
+Hashing uses `sha256sum` where present, else `shasum -a 256` (stock
+macOS). Full smoke matrix: `krypton/tests/kr_smoke.sh` (verified on
+macOS arm64 and Linux aarch64).
 
 The default pipeline is native:
 

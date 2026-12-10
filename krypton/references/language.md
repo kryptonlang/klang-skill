@@ -429,15 +429,31 @@ binary formats, or low-level code.
 
 ## KryptScript specifics
 
-`kr` adds two conveniences:
+`kr` adds these conveniences over plain `kcc`:
 
-1. Auto-wrap a bare script in `just run { ... }`.
-2. REPL when invoked with no file.
+1. Auto-wrap a bare script in `just run { ... }` (skipped when the file
+   already has `just run` or a `module` declaration).
+2. REPL when invoked with no arguments (accumulating definitions).
+3. `kr -c 'code' [args...]` one-liners and `kr -` (script from stdin).
+4. Content-hash compile cache (`KR_NO_CACHE=1` disables,
+   `kr --clear-cache` clears) — scripts always compile to native and are
+   exec'd directly with args forwarded to `arg(0)`/`argCount()`.
 
 ```bash
-kr script.ks
+kr script.ks [args...]
+kr -c 'print("hi " + arg(0))' world
+printf 'print("stdin")\n' | kr -
 kr                # REPL
+tests/kr_smoke.sh # full runner matrix (macOS arm64 + Linux)
 ```
+
+Bash-grade scripting surface: `import "k:script"` provides arg parsing
+(`scFlag`/`scOpt`/`scPos`), env, process running with exit codes
+(`scRunResult`/`scMustRun`), files/paths, time, hashing
+(`scSha256Text`/`scSha256File`), JSON (`scJsonParse`/`scJsonGet`/...),
+CSV, templates, and random helpers — verified on macOS arm64 and Linux
+(`tests/test_script_k.k`). Platform userland differences (GNU vs BSD
+`date`, `sha256sum` vs `shasum`) are handled inside the helpers.
 
 A shebang works on POSIX:
 

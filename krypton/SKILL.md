@@ -5,17 +5,20 @@ description: >
   Objective-K, and native macOS applications using kcc/kr. Covers the
   macOS arm64 2.4.9 toolchain, AppKit callbacks, K-owned objects, native
   ABI bindings, imports, memory/ownership, app bundles, signing, testing,
-  and platform boundaries. Use for Krypton projects, not generic Swift
-  or Objective-C development. Pairs with caveman for terse output.
+  and platform boundaries. KryptOS Linux app work (Socam, SmackUI, KApp,
+  .kapp) is covered by the companion kryptos skill. Use for Krypton
+  projects, not generic Swift or Objective-C development. Pairs with
+  caveman for terse output.
 license: Apache-2.0
 metadata:
   category: language
   language: krypton
   companion-skill: caveman
+  linux-companion-skill: kryptos
   macos-baseline: "2.4.9"
   verified-date: "2026-11-07"
   observed-revision: "2.5.0-alpha"
-  updated-date: "2026-11-26"
+  updated-date: "2026-12-09"
 ---
 
 # Krypton
@@ -24,16 +27,17 @@ Krypton, KryptScript, and Objective-K use the same self-hosted compiler.
 Normal builds emit machine code, not C. Objective-K replaces Objective-C
 source/compilation, not Apple's AppKit, Foundation, or libobjc runtime.
 
-Verified baseline: **macOS arm64 2.4.9**. Linux is moving toward the unreleased
-2.5.0-alpha line; some Linux/KryptOS images and `libobjk` documentation still
-report 2.4.4-era drivers. A local `~/Documents/GitHub/krypton` checkout may now
-report **2.5.0-alpha** on macOS arm64 too: treat it as a development revision,
-not a replacement baseline. The certified 2.4.9 probes are not guaranteed to
-pass there (see `references/troubleshooting.md`). Linux AArch64 support is
-expected imminently but is not a released parity baseline yet. Windows x86_64
-remains 2.3.0; editor VSIX is 2.4.8. These are separate versions, not evidence
-of runtime/API parity. Check the actual driver, frontend, backend, and
-`KRYPTON_ROOT` together.
+Verified baseline: **macOS arm64 2.4.9**. KryptOS builds its Linux stack from
+the 2.5.0-alpha line; the Linux driver in an image may still report 2.4.4 even
+when paired with newer frontend and ELF files. A local
+`~/Documents/GitHub/krypton` checkout may now report **2.5.0-alpha** on macOS
+arm64 too: treat it as a development revision, not a replacement baseline. The
+certified 2.4.9 probes are not guaranteed to pass there (see
+`references/troubleshooting.md`). KryptOS has x86_64 and AArch64 toolchain
+paths; a successful build is not proof of cross-architecture or macOS parity.
+Windows x86_64 remains 2.3.0; editor VSIX is 2.4.8. These are separate
+versions, not evidence of runtime/API parity. Check the actual driver,
+frontend, backend, and `KRYPTON_ROOT` together.
 
 Source: <https://github.com/t3m3d/krypton> · Site: <https://krypton-lang.org>
 
@@ -56,7 +60,8 @@ Source: <https://github.com/t3m3d/krypton> · Site: <https://krypton-lang.org>
 | Native UI and K-owned objects | [objective-k.md](references/objective-k.md) |
 | AppKit controls, exact callback ABIs, lifetimes | [appkit-controls.md](references/appkit-controls.md) |
 | New Apple bindings, native messages, graphics ABI | [macos-ffi.md](references/macos-ffi.md) |
-| macOS/Linux/Windows boundaries, Socam, Choc, libobjk | [platforms.md](references/platforms.md) |
+| macOS/Linux/Windows boundaries and platform map | [platforms.md](references/platforms.md) |
+| KryptOS Linux apps: Socam, SmackUI, KApp/KEvent, `.kapp`/`.kip` | Load the `kryptos` skill |
 | Bundles, signatures, notarization, release artifacts | [macos-release.md](references/macos-release.md) |
 | Failure symptoms and older-release workarounds | [troubleshooting.md](references/troubleshooting.md) |
 
@@ -137,9 +142,15 @@ can falsely report `expected '{' to start a block` for valid `just run` code.
 
 ## Native Applications
 
-Use `import "k:okui"` as the app facade. Use `k:objk_runtime_macos` for
+For KryptOS Linux app work, stop and load the companion `kryptos` skill.
+The Linux stack is Socam `socam/wayland_adapter.k` + `k:choc_linux` +
+`k:smack/compositor`, with KApp/KEvent for multi-window apps and `libobjk`
+(`k:objk_runtime`) for K-owned model state. It is not `k:okui`, AppKit, or the
+macOS callback ABI documented below.
+
+Use `import "k:okui"` as the macOS app facade. Use `k:objk_runtime` for
 K-owned models and `k:objc` only when a verified low-level binding is needed.
-Keep app code in Krypton: no `.m`/`.mm`, generated C, Clang or C fallback.
+Keep macOS app code in Krypton: no `.m`/`.mm`, generated C, Clang or C fallback.
 
 Start from [assets/macos/app.ks](assets/macos/app.ks): a live field, action,
 semantic system colors, resizing and native Quit/Edit menus. It is a starter,
@@ -173,13 +184,15 @@ confirm the Windows/Linux adapter actually implements them before promising it.
 
 - **macOS arm64:** Objective-K plus `k:okui`/Choc bridges to Apple `libobjc`,
   Foundation, and AppKit. No `.m`/`.mm` source or generated Objective-C is
-  part of the application build. `socam` is a separate macOS helper and bridge,
-  not the compiler runtime.
-- **Linux x86_64:** ordinary Krypton uses the static ELF backend and direct
-  syscalls. `libobjk` is a separate Linux-only Objective-K runtime extraction
-  for K-owned objects, dispatch, protocols, witness tables, text, ownership,
-  and observers. It does not provide AppKit; Choc/SmackUI remain responsible
-  for rendering and window/input integration.
+  part of the application build. Socam's macOS adapter and CLI are separate
+  from the compiler runtime; Socam's Linux adapter is a different UI layer.
+- **KryptOS Linux (x86_64/AArch64):** static ELF and direct syscalls, Wayland
+  only. Socam `socam/wayland_adapter.k` is the app-facing window/text/event
+  layer; `kapp*` adds multi-window identity and KEvent. `k:choc_linux` is the
+  single-window surface/input MVP and `k:smack/compositor` is its RGBA surface.
+  `libobjk` (`k:objk_runtime`) is the K-owned object runtime, not AppKit.
+  SmackUI `smackui/core/*` is a separate BGRA32 kit. Load `kryptos` for
+  exact APIs and packaging.
 - **Windows x86_64:** the supported baseline is Krypton/KryptScript with the
   PE/COFF backend and native runtime DLL. Objective-K and Choc are not at
   macOS parity; do not import macOS runtime or AppKit bindings into Windows.

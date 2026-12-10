@@ -1,0 +1,4 @@
+interface:
+  display_name: "KryptOS"
+  short_description: "Build KryptOS Linux apps with Socam, SmackUI, ObjK, libobjk"
+  default_prompt: "Use $kryptos to build, package, and debug KryptOS Linux apps with Socam, SmackUI, Objective-K, and libobjk. Pair with $caveman for terse output."

@@ -1,46 +1,64 @@
 # Klang skill
 
-Agent guidance for **released macOS arm64 Krypton 2.4.9**, with separate
-Linux/Windows version boundaries. This package does not install the compiler.
+Agent guidance for **released macOS arm64 Krypton 2.4.9**, with a separate
+**KryptOS Linux application** skill. This package does not install the compiler.
 
-Portable skill package for coding agents. The current skill teaches an agent
-how to write, run, and debug Krypton (`.k` / `.ks`) programs without
-rediscovering the language, CLI, and common failures every session.
+Portable skill package for coding agents. It teaches an agent how to write,
+run, and debug Krypton (`.k` / `.ks`) programs without rediscovering the
+language, CLI, and common failures every session.
 
 macOS 2.4.9 ships the Objective-K/AppKit table, selection, keyboard, live-field,
 column/action, image/menu/frame, lifecycle and text-snapshot APIs described here.
-The skill also covers native ABI boundaries, source/install-root selection,
-process capture, K-owned models, bundles and release verification. It includes
-copyable Krypton starters and a local test runner. Future checkout changes still
-need capability checks; Windows/Linux parity is not implied.
+The macOS skill also covers native ABI boundaries, source/install-root selection,
+process capture, K-owned models, bundles and release verification. The
+`kryptos` companion covers the KryptOS Linux stack: Wayland-only static
+ELF, Socam `wl*`/`kapp*`, SmackUI, libobjk, `.kapp`/`.kip`, and seed→IR→
+`elf_host` builds. Future checkout changes still need capability checks;
+macOS/Linux/Windows parity is not implied.
 
 ## Contents
 
 ```text
 klang-skill/
-├── install.sh              # global/project installer
+├── install.sh              # global/project installer (both skills)
 ├── README.md
-└── krypton/
-    ├── SKILL.md            # always-loaded overview
+├── krypton/
+│   ├── SKILL.md            # macOS/language overview
+│   ├── agents/
+│   │   └── openai.yaml     # Codex metadata
+│   └── references/
+│       ├── macos.md
+│       ├── macos-ffi.md
+│       ├── macos-release.md
+│       ├── language.md
+│       ├── cli.md
+│       ├── stdlib.md
+│       ├── objective-k.md
+│       ├── appkit-controls.md
+│       ├── platforms.md
+│       ├── troubleshooting.md
+│       └── caveman-fallback.md
+└── kryptos/
+    ├── SKILL.md            # KryptOS app entry point
     ├── agents/
-    │   └── openai.yaml     # Codex metadata
+    │   └── openai.yaml
+    ├── assets/
+    │   ├── smack-window.k
+    │   ├── socam-single-window.k
+    │   └── socam-kapp.k
     └── references/
-        ├── macos.md
-        ├── macos-ffi.md
-        ├── macos-release.md
-        ├── language.md
-        ├── cli.md
-        ├── stdlib.md
+        ├── socam.md
+        ├── smackui.md
         ├── objective-k.md
-        ├── appkit-controls.md
-        ├── troubleshooting.md
-        └── caveman-fallback.md
+        ├── packaging.md
+        └── toolchain.md
 ```
 
 `SKILL.md` is intentionally short. Detailed material lives in `references/`
-and is loaded only when needed. `references/objective-k.md` is the deep dive
-for native macOS apps, AppKit tables and events, the K-owned runtime, and the
-Windows backend differences.
+and is loaded only when needed. `krypton/references/objective-k.md` is the deep
+dive for macOS native apps, AppKit tables and events, the K-owned runtime, and
+the Windows backend differences. `kryptos/references/` is the Linux app
+runtime: Socam, SmackUI, libobjk, `.kapp` packaging, and the KryptOS toolchain.
 
 `krypton/assets/macos/` holds data, model, Foundation, process and native-app
 examples. From this repository, test against a chosen source or release root:
@@ -56,6 +74,8 @@ anything. See `krypton/references/macos.md` for pkg and Homebrew root selection.
 
 ## Install
 
+The installer installs both `krypton` and `kryptos`.
+
 ```bash
 # Global: OpenCode, Claude Code, Codex, Freebuff
 ./install.sh
@@ -69,7 +89,7 @@ anything. See `krypton/references/macos.md` for pkg and Homebrew root selection.
 # Include caveman for every agent (auto-detect local caveman source)
 ./install.sh --with-caveman
 
-# Remove
+# Remove both skills
 ./install.sh --uninstall
 ```
 
@@ -78,15 +98,16 @@ agent. Use `--copy` for a self-contained install.
 
 ## Agent discovery paths
 
-| Agent | Global | Project |
+| Agent | Global skills directory | Project skills directory |
 |---|---|---|
-| OpenCode | `~/.config/opencode/skills/krypton` | `.opencode/skills/krypton` |
-| Claude Code | `~/.claude/skills/krypton` | `.claude/skills/krypton` |
-| Codex | `~/.codex/skills/krypton` | `.codex/skills/krypton` |
-| Freebuff / Codebuff | `~/.agents/skills/krypton` | `.agents/skills/krypton` |
+| OpenCode | `~/.config/opencode/skills` | `.opencode/skills` |
+| Claude Code | `~/.claude/skills` | `.claude/skills` |
+| Codex | `~/.codex/skills` | `.codex/skills` |
+| Freebuff / Codebuff | `~/.agents/skills` | `.agents/skills` |
 
-OpenCode and Freebuff also read the compatibility paths, so a single
-`~/.agents/skills/krypton` can serve both when configured that way.
+Each contains `krypton/` and `kryptos/`. OpenCode and Freebuff also read
+the compatibility paths, so a single `~/.agents/skills` tree can serve both
+when configured that way.
 
 ## Caveman pairing
 
@@ -101,19 +122,28 @@ a skill copy everywhere.
 ## Invoke
 
 ```text
-use the krypton skill
+use the krypton skill          # macOS / language / compiler
+use the kryptos skill          # KryptOS Linux apps
+
 @krypton
 /skill:krypton
 $krypton
+
+@kryptos
+/skill:kryptos
+$kryptos
 ```
 
 Exact syntax depends on the agent. Restart or reload after installing.
 
 ## Maintenance
 
-- Keep `SKILL.md` under a few hundred lines.
-- Add new failure modes to `references/troubleshooting.md`.
-- Add new stdlib modules to `references/stdlib.md` only after testing them.
+- Keep each `SKILL.md` under a few hundred lines.
+- Add macOS failure modes to `krypton/references/troubleshooting.md`.
+- Add KryptOS failures to the matching `kryptos/references/` page.
+- Add new stdlib modules to `krypton/references/stdlib.md` only after testing.
 - Re-test capabilities against both the source checkout and an unpacked release
   with `KRYPTON_ROOT` pinned. Keep fixed 2.4.9 issues separate from older notes.
+- Keep macOS AppKit and KryptOS Socam/SmackUI paths separate; do not copy
+  `k:okui` callbacks into Linux docs or Linux `wl*` calls into macOS docs.
 - Do not claim full platform/ABI/security coverage from compiling a window.
