@@ -7,7 +7,7 @@ Use this page before selecting imports, binaries, or runtime assumptions.
 | Platform | Baseline | Native output | UI/objective layer |
 | --- | --- | --- | --- |
 | macOS arm64 | Krypton 2.4.9 | Mach-O arm64 | Objective-K, `k:okui`, Choc/AppKit |
-| KryptOS Linux (x86_64/AArch64) | 2.5.0-alpha development line | Static ELF | Socam Wayland adapter; SmackUI; `libobjk` |
+| KryptOS Linux (x86_64/AArch64) | 2.5.0-alpha development line | Static ELF | Socam Wayland adapter; KapsuleUI; `libobjk` |
 | Windows x86_64 | Krypton 2.3.0 | PE/COFF + `krypton_rt.dll` | Krypton/KryptScript; early Objective-K/Choc work |
 
 Version labels are not interchangeable. A Linux image may contain a 2.4.4
@@ -62,14 +62,14 @@ KryptOS application source is built against installed framework modules:
 ```text
 app .k
   → socam/wayland_adapter.k (wl* single-window, kapp* multi-window)
-  → k:choc_linux + k:smack/compositor
+  → k:choc_linux + k:kapsuleui/compositor
   → k:wayland
 ```
 
 Socam's `wayland_adapter.k` is the AppKit-shaped Linux layer; `kapp*`/KEvent
 live in the same module. `k:choc_linux` is a single-window MVP with no
-controls, and `k:smack/compositor` is an RGBA software surface. SmackUI's
-`smackui/core/*` is a separate BGRA32 rendering kit used directly by demos,
+controls, and `k:kapsuleui/compositor` is an RGBA software surface. KapsuleUI's
+`kapsuleui/core/*` is a separate BGRA32 rendering kit used directly by demos,
 not the Socam surface. Do not mix their pixel formats.
 
 `libobjk` is the Linux Objective-K runtime, not AppKit. It supplies K-owned
@@ -79,7 +79,7 @@ its handles are used, do not mix handles between arenas, and serialize access
 per arena/thread boundary. It is installed over the bundled
 `stdlib/objk_runtime.k` in KryptOS.
 
-For exact Socam/SmackUI/libobjk APIs, `.kapp`/`.kip` packaging, and the
+For exact Socam/KapsuleUI/libobjk APIs, `.kapp`/`.kip` packaging, and the
 seed→IR→`elf_host` commands, load the `kryptos` companion skill. The short
 version of the build is:
 

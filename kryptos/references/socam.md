@@ -2,7 +2,7 @@
 
 Socam's Linux adapter is the app-facing UI layer used by KryptOS. It mirrors
 the AppKit adapter's shape (`wlWindow`, `wlAddBox`, `wlRun`) but is built on
-`k:wayland` + `k:choc_linux` + `k:smack/compositor`, not Cocoa.
+`k:wayland` + `k:choc_linux` + `k:kapsuleui/compositor`, not Cocoa.
 
 Source paths:
 
@@ -67,10 +67,10 @@ weston, including multiple presents per window):
    `gtint`, `galpha`, and `gradius`, so `viewSetGlass(scene, idx, ...)` writes
    element `idx` correctly and `viewGlass(scene, idx)` reads back `1`.
 3. **Paint uses `fb*` on the extracted pixel buffer.** `_wlPaint` extracts
-   `px = smackSurfaceBuffer(smack)` once and uses `fbClear` / clamped
+   `px = surfaceBuffer(surf)` once and uses `fbClear` / clamped
    `fbFillRect` / `fbShadowRect` / `fbBlendRoundRect` with `0xRRGGBB` int
-   colors. It does not call `k:smack/compositor` fill/clear with the nested
-   `win.smack` struct (which faults on the ELF backends) and does not pass
+   colors. It does not call `k:kapsuleui/compositor` fill/clear with the nested
+   `win.kapsule` struct (which faults on the ELF backends) and does not pass
    integer colors where `"r,g,b,a"` strings are expected.
 4. **Present uploads pixels.** `wlRenderFrame` calls `chocPresent(win)`
    (memfd copy + `wl_shm` attach + commit), not `chocPresentDamage` (which

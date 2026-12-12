@@ -6,7 +6,7 @@ separate compiler or interpreter. `.k` and `.ks` use the same `kcc`.
 **Linux/KryptOS boundary:** this page documents the macOS AppKit path. On
 KryptOS, `libobjk` (`k:objk_runtime`) provides the same K-owned class, protocol,
 field, text, and observer concepts, but there is no AppKit, `k:okui`, or
-`k:objc`. The UI layer is Socam/SmackUI on Wayland. Load the `kryptos`
+`k:objc`. The UI layer is Socam/KapsuleUI on Wayland. Load the `kryptos`
 companion skill for `wayland_adapter.k`, KApp/KEvent, `.kapp` packaging, and the
 KryptOS build. The `ok*` app facade and native callback signatures below are
 macOS/Windows contracts, not Linux contracts.
@@ -621,7 +621,7 @@ Docs:
 ## Objective-K rules
 
 1. On macOS, use `k:okui` for app code and `k:objk_runtime` for K-owned
-   models. On KryptOS, use Socam/SmackUI for UI and `k:objk_runtime` for
+   models. On KryptOS, use Socam/KapsuleUI for UI and `k:objk_runtime` for
    models; the `ok*` app facade is not a Linux UI contract.
 2. Keep native handles native. Never stringify them or store them in K-owned
    integer fields.

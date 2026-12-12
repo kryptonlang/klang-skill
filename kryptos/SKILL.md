@@ -2,7 +2,7 @@
 name: kryptos
 description: >
   Build, package, and debug KryptOS Linux applications with Socam
-  (wlWindow/wlAddBox/wlRun and KApp/KEvent), SmackUI, Objective-K, the
+  (wlWindow/wlAddBox/wlRun and KApp/KEvent), KapsuleUI, Objective-K, the
   libobjk runtime, and .kapp/.kip bundling. Covers the Wayland-only
   static-ELF stack, import layout, seed-to-elf_host builds, KApp event
   and responder semantics, RGBA vs BGRA surfaces, and v0 runtime
@@ -11,7 +11,7 @@ license: Apache-2.0
 metadata:
   category: application-runtime
   platform: kryptos-linux
-  ui: socam-smackui
+  ui: socam-kapsuleui
   companion-skill: caveman
   related-skill: krypton
   verified-date: "2026-12-09"
@@ -29,7 +29,7 @@ manifest; the "framework" is Krypton source installed under
 
 This skill (`kryptos`) is the Linux/KryptOS companion to the macOS-focused
 `krypton` skill. Load `krypton` for core language syntax, compiler CLI, and
-macOS AppKit. Load `kryptos` for Socam, SmackUI, Objective-K / `libobjk`,
+macOS AppKit. Load `kryptos` for Socam, KapsuleUI, Objective-K / `libobjk`,
 KApp/KEvent, and `.kapp`/`.kip`.
 
 ## Choose The Layer
@@ -40,7 +40,7 @@ KApp/KEvent, and `.kapp`/`.kip`.
 | Single-window Wayland app, text field, keyboard/pointer, IME | Socam `socam/wayland_adapter.k` (`wl*`, `wlRun`) | Verified live on AArch64 under weston (paint via `fb*` + `chocPresent`; initial configure acked in `wlWindow`) |
 | Multi-window app identity, responder chain, KEvent | Socam `kapp*` API + `socam/kevent.k` | `kappPump` applies resize; `kappRun` renders each iteration. ObjK apps use the adapter loops below |
 | Bind libobjk models to Socam views (text both ways, actions, teardown) | Socam `socam/objk_adapter.k` (`okSession*`, `okSessionRunWl/KApp`) | Headless test + live `--smoke` fixture pass on AArch64 |
-| Direct pixel/framebuffer rendering on Wayland | SmackUI `smackui/core/*` + `k:choc_linux` (`chocPresent`) | Verified headless and on Wayland (120-frame demo uploads real pixels) |
+| Direct pixel/framebuffer rendering on Wayland | KapsuleUI `kapsuleui/core/*` + `k:choc_linux` (`chocPresent`) | Verified headless and on Wayland (120-frame demo uploads real pixels) |
 | K-owned classes, protocols, retained/weak fields, observers | Objective-K + `libobjk` (`k:objk_runtime`) | Verified: 17/17 on native AArch64; x86_64 QEMU 12/17 (shared/declaration cases hit a pre-existing x86_64 frontend limitation) |
 | AppKit controls, tables, menus, `.app` bundles | macOS `krypton` skill | Different platform |
 
@@ -55,11 +55,11 @@ app .k
   ├─ Socam scene/view/scheduler        socam/geometry.k, view.k, scheduler.k
   ├─ Socam Wayland adapter            socam/wayland_adapter.k
   │    ├─ k:choc_linux                one wl_surface, input, wl_shm present
-  │    ├─ k:smack/compositor          RGBA SmackSurface
+  │    ├─ k:kapsuleui/compositor          RGBA KapsuleUI surface
   │    └─ k:wayland                   raw Wayland wire protocol
   ├─ libobjk (optional model state)   k:objk_runtime
   │    └─ Socam ObjK adapter           socam/objk_adapter.k (okSession*)
-  └─ SmackUI (optional direct paint)  smackui/core/{window,render,wayland}.k
+  └─ KapsuleUI (optional direct paint)  kapsuleui/core/{window,render,wayland}.k
 ```
 
 Two Linux UI stacks coexist in the source trees. The installed KryptOS app
@@ -67,11 +67,11 @@ stack is the **Socam adapter** above. `krypton/stdlib/socam_linux/*` is an
 older raw-Wayland app/window/event stack; do not mix it with `socam/*` unless
 you have verified the target image actually installs it.
 
-Likewise, `k:smack/compositor` stores **RGBA** pixels (`RR GG BB AA`) and takes
-`"r,g,b,a"` comma-strings (`colorRGB(r, g, b)`). `smackui/core` is **BGRA32**
+Likewise, `k:kapsuleui/compositor` stores **RGBA** pixels (`RR GG BB AA`) and takes
+`"r,g,b,a"` comma-strings (`colorRGB(r, g, b)`). `kapsuleui/core` is **BGRA32**
 and takes packed integers (`<= 0x7EFFFFFF`, e.g. `0x00RRGGBB`). Never pass one
 module's pixels or color representations to the other without converting via
-`smackWaylandBlitBGRA` and `chocPresent(win)`.
+`blitBGRA` and `chocPresent(win)`.
 
 ## First Build
 
@@ -109,8 +109,8 @@ import "socam/wayland_adapter.k"   // /usr/local/krypton/socam/wayland_adapter.k
 import "socam/kevent.k"            // KEvent accessors
 import "k:objk_runtime"            // libobjk, installed over stdlib
 import "k:choc_linux"              // low-level window/present/input
-import "k:smack/compositor"        // RGBA SmackSurface
-import "smackui/core/window.k"     // only for the separate BGRA kit
+import "k:kapsuleui/compositor"        // RGBA KapsuleUI surface
+import "kapsuleui/core/window.k"     // only for the separate BGRA kit
 ```
 
 Resolution rules:
@@ -282,19 +282,19 @@ user-facing installer; `.kpkg` remains kppm-internal. See
   pointers must be stored raw (`toInt(funcptr)` yields 0) and in top-level
   win fields (`o<idx>`/`r<idx>`), not nested rec structs. See
   [references/socam.md](references/socam.md).
-- SmackUI BGRA is not `k:smack/compositor` RGBA. Blit BGRA into the choc
-  surface buffer with `smackWaylandBlitBGRA`, then upload/attach with
+- KapsuleUI BGRA is not `k:kapsuleui/compositor` RGBA. Blit BGRA into the choc
+  surface buffer with `blitBGRA`, then upload/attach with
   `win = chocPresent(win)` (`chocPresentDamage` does not upload buffer pixels).
 - Krypton integer literals top out at `0x7EFFFFFF`. Never write `0xFF000000` or
   `0xFF202020`; use `0x00RRGGBB` (or alpha `<= 0x7E`) for packed BGRA ints and
-  `colorRGB(r, g, b)` comma-strings for `k:smack/compositor`.
+  `colorRGB(r, g, b)` comma-strings for `k:kapsuleui/compositor`.
 - Objective-K fields remember their ownership policy. First write decides:
   `doKSet` (plain), `doKOwn` (retained), `doKWeak`, or `doKText` (retained
   text). A later different write is an error.
 - `doKSet` accepts integers in the ±1e9 range, not arbitrary 64-bit values.
   Use `doKText` for text handles and `doKOwn` for object handles.
 - `--kbi` is not part of the KryptOS app build. Do not add it to fix a Linux
-  app; SmackUI's macOS `--kbi`+libobjc crash is a different platform issue.
+  app; KapsuleUI's macOS `--kbi`+libobjc crash is a different platform issue.
 - Native scripting: `kr script.ks` / `kr -c 'code'` / `kr -` compile to
   native ELF and exec (args forwarded, exit codes preserved, content-hash
   compile cache; `KR_NO_CACHE=1` disables). Top-level code auto-wraps in
@@ -307,7 +307,7 @@ user-facing installer; `.kpkg` remains kppm-internal. See
 | Task | Reference |
 | --- | --- |
 | Exact Socam call words, KApp/KEvent loop, resize/damage/IME limits | [socam.md](references/socam.md) |
-| SmackUI BGRA API, `k:choc_linux` bridge, known gaps | [smackui.md](references/smackui.md) |
+| KapsuleUI BGRA API, `k:choc_linux` bridge, known gaps | [kapsuleui.md](references/kapsuleui.md) |
 | libobjk classes, protocols, ownership, observers, tests | [objective-k.md](references/objective-k.md) |
 | `.kapp`, `.kapsule`, `klaunch`, `.kip`, install roots | [packaging.md](references/packaging.md) |
 | Toolchain layout, imports, arch builds, session env, verification | [toolchain.md](references/toolchain.md) |
@@ -326,8 +326,8 @@ klaunch run --foreground /kapsules/SocamDemo.kapp
 
 /usr/bin/socam-demo             # headless Socam core smoke
 /usr/bin/socam-kapp-demo --smoke  # window registry, needs Wayland
-/usr/bin/smackui-demo           # headless frame/render smoke
-/usr/bin/smackui-test           # SmackUI window/event/render smoke
+/usr/bin/kapsuleui-demo           # headless frame/render smoke
+/usr/bin/kapsuleui-test           # KapsuleUI window/event/render smoke
 ```
 
 For libobjk, use the installed source tests:

@@ -12,7 +12,7 @@ column/action, image/menu/frame, lifecycle and text-snapshot APIs described here
 The macOS skill also covers native ABI boundaries, source/install-root selection,
 process capture, K-owned models, bundles and release verification. The
 `kryptos` companion covers the KryptOS Linux stack: Wayland-only static
-ELF, Socam `wl*`/`kapp*`, SmackUI, libobjk, `.kapp`/`.kip`, the locked KASH/kst sealed shell entry
+ELF, Socam `wl*`/`kapp*`, KapsuleUI, libobjk, `.kapp`/`.kip`, the locked KASH/kst sealed shell entry
 points, and seed→IR→
 `elf_host` builds. Future checkout changes still need capability checks;
 macOS/Linux/Windows parity is not implied.
@@ -44,12 +44,12 @@ klang-skill/
     ├── agents/
     │   └── openai.yaml
     ├── assets/
-    │   ├── smack-window.k
+    │   ├── kapsuleui-window.k
     │   ├── socam-single-window.k
     │   └── socam-kapp.k
     └── references/
         ├── socam.md
-        ├── smackui.md
+        ├── kapsuleui.md
         ├── objective-k.md
         ├── packaging.md
         └── toolchain.md
@@ -59,7 +59,7 @@ klang-skill/
 and is loaded only when needed. `krypton/references/objective-k.md` is the deep
 dive for macOS native apps, AppKit tables and events, the K-owned runtime, and
 the Windows backend differences. `kryptos/references/` is the Linux app
-runtime: Socam, SmackUI, libobjk, `.kapp` packaging, and the KryptOS toolchain.
+runtime: Socam, KapsuleUI, libobjk, `.kapp` packaging, and the KryptOS toolchain.
 
 `krypton/assets/macos/` holds data, model, Foundation, process and native-app
 examples. From this repository, test against a chosen source or release root:
@@ -145,6 +145,6 @@ Exact syntax depends on the agent. Restart or reload after installing.
 - Add new stdlib modules to `krypton/references/stdlib.md` only after testing.
 - Re-test capabilities against both the source checkout and an unpacked release
   with `KRYPTON_ROOT` pinned. Keep fixed 2.4.9 issues separate from older notes.
-- Keep macOS AppKit and KryptOS Socam/SmackUI paths separate; do not copy
+- Keep macOS AppKit and KryptOS Socam/KapsuleUI paths separate; do not copy
   `k:okui` callbacks into Linux docs or Linux `wl*` calls into macOS docs.
 - Do not claim full platform/ABI/security coverage from compiling a window.

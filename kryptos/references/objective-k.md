@@ -3,7 +3,7 @@
 libobjk is the Linux Objective-K runtime: arena-backed classes, objects,
 methods, protocols, witness tables, retained/weak fields, text, cleanup, and
 observers. It is **not** AppKit and does not draw anything. On KryptOS, Socam
-or SmackUI owns windows and input; libobjk owns model/state objects behind
+or KapsuleUI owns windows and input; libobjk owns model/state objects behind
 them.
 
 Source paths:
@@ -276,7 +276,7 @@ compare handles to `""`. Do not reintroduce either pattern.
 
 ### Platform Attachments And Actions (Phases 2–3)
 
-External platform values (Socam views/windows, SmackUI buffers) must never
+External platform values (Socam views/windows, KapsuleUI buffers) must never
 go into `doKSet` (rejected outside ±1e9, and semantically wrong). Register
 them in a rooted attachment registry and store the opaque token instead:
 
@@ -378,7 +378,7 @@ limitation until fixed in Krypton; explicit-arena code paths work.
 
 ## Platform Boundary
 
-- **KryptOS Linux:** `k:objk_runtime` is the model layer. Socam/SmackUI render
+- **KryptOS Linux:** `k:objk_runtime` is the model layer. Socam/KapsuleUI render
   and handle input. There is no `k:okui` on this path.
 - **macOS:** Objective-K also has `k:okui`/`k:choc_macos`/AppKit. Those are
   documented in the `krypton` skill. Do not copy that UI code into KryptOS.

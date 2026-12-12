@@ -15,9 +15,9 @@ for an app. It is not a macOS page; see the `krypton` skill for macOS 2.4.9.
 | `/usr/local/krypton/compiler/linux_aarch64/elf_host` | installed AArch64 backend |
 | `/usr/local/krypton/stdlib/*.k` | `k:` modules, including `objk_runtime.k` |
 | `/usr/local/krypton/socam/*.k` | Socam core + Wayland adapter |
-| `/usr/local/krypton/smackui/core/*.k` | SmackUI core modules |
+| `/usr/local/krypton/kapsuleui/core/*.k` | KapsuleUI core modules |
 | `/usr/local/krypton/examples/socam/` | Socam demos and tests |
-| `/usr/local/krypton/examples/smackui/` | SmackUI demos and tests |
+| `/usr/local/krypton/examples/kapsuleui/` | KapsuleUI demos and tests |
 | `/usr/local/krypton/examples/libobjk/` | libobjk runtime tests |
 | `/usr/bin/kcc`, `/usr/bin/kr` | Krypton driver/runner when installed |
 | `/kapsules/kash` | KASH sealed shell kapsule (locked, hidden/unlisted) |
@@ -25,7 +25,7 @@ for an app. It is not a macOS page; see the `krypton` skill for macOS 2.4.9.
 | `/usr/bin/klaunch` | `.kapp` launcher/validator/packer |
 | `/usr/bin/socam-demo` | headless Socam core smoke |
 | `/usr/bin/socam-kapp-demo` | two-window KApp demo |
-| `/usr/bin/smackui-demo`, `smackui-test`, `smackui-linux` | SmackUI smoke/demo |
+| `/usr/bin/kapsuleui-demo`, `kapsuleui-test`, `kapsuleui-linux` | KapsuleUI smoke/demo |
 | `/kapsules` | system app bundles |
 
 `/usr/bin/kcc` on KryptOS is the Krypton driver, not Apple's Kerberos `kcc`.
@@ -84,7 +84,7 @@ than a path inside the bundle. `k:` resolves only under `stdlib`; there is no
 `k:socam/...` alias.
 
 Imports are compile-time. A `.kapp` executable does not load `.k` at runtime.
-Rebuild after changing Socam, SmackUI, or libobjk source.
+Rebuild after changing Socam, KapsuleUI, or libobjk source.
 
 ## Native Scripting (`kr`)
 
@@ -162,7 +162,7 @@ The session file is published at
 `XDG_CURRENT_DESKTOP=KryptosDesktop`, and the Hyprland/D-Bus values when
 available. Do not hardcode `wayland-1`; use the published value.
 
-There is no X11 fallback. `DISPLAY`/XCB paths do not apply to Socam, SmackUI,
+There is no X11 fallback. `DISPLAY`/XCB paths do not apply to Socam, KapsuleUI,
 `k:choc_linux`, or `k:wayland`.
 
 ## Verification
@@ -193,8 +193,8 @@ Headless probes:
 
 ```sh
 /usr/bin/socam-demo           # Socam core, no Wayland window
-/usr/bin/smackui-demo         # SmackUI frame path
-/usr/bin/smackui-test         # SmackUI window/event/render/KBI
+/usr/bin/kapsuleui-demo         # KapsuleUI frame path
+/usr/bin/kapsuleui-test         # KapsuleUI window/event/render/KBI
 bash /usr/local/krypton/examples/libobjk/tests/check-linux.sh /usr/local/krypton
 ```
 
@@ -202,7 +202,7 @@ Window probes:
 
 ```sh
 /usr/bin/socam-kapp-demo --smoke   # registry close checks, still opens Wayland
-/usr/bin/smackui-linux             # 120-frame Wayland demo
+/usr/bin/kapsuleui-linux             # 120-frame Wayland demo
 ```
 
 A headless pass does not prove window mapping, focus, text input, IME, resize,
@@ -217,14 +217,14 @@ Dock identity, or `.kip` install. Test those on the target session.
 5. Check `/tmp/kryptos-kapp.log` for a detached launch.
 6. For Socam: did you call `wlInvalidate` after adding views? Does the code use
    `wlRun` or a custom KApp loop that actually calls `wlRenderFrame`?
-7. For SmackUI: did you blit BGRA to the RGBA surface with
-   `smackWaylandBlitBGRA`?
+7. For KapsuleUI: did you blit BGRA to the RGBA surface with
+   `blitBGRA`?
 8. For libobjk: did `doKRegister` run before `okKNew`, and is the field policy
    consistent from the first write?
 
 ## Platform Boundaries
 
-- **KryptOS Linux:** static ELF, Wayland only, Socam/SmackUI UI, libobjk
+- **KryptOS Linux:** static ELF, Wayland only, Socam/KapsuleUI UI, libobjk
   models, `.kapp`/`.kip`.
 - **macOS arm64:** Mach-O, AppKit/Objective-K via `k:okui`/`k:choc_macos`;
   different runtime and callbacks. Use the `krypton` skill.
