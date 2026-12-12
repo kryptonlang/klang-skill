@@ -253,7 +253,7 @@ count as subscriptions and are freed when the owner is released.
 ### Version, ABI, Capabilities, Threads (Phases 1, 4)
 
 ```krypton
-okKVersion()                 // "2.5.0-alpha"
+okKVersion()                 // "2.5.0"
 okKApiVersion()              // 1
 okKAbiVersion()              // 1
 okKRequireAbi(1)             // fail fast before dispatch on mismatch

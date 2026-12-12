@@ -32,7 +32,7 @@ for an app. It is not a macOS page; see the `krypton` skill for macOS 2.4.9.
 Still check it: `command -v kcc`, `kcc --version`, and `file`.
 
 A Linux image may report a `2.4.4` driver while using newer frontend/ELF files.
-The KryptOS line is built from 2.5.0-alpha-era sources. Do not use a version
+The KryptOS line is built from 2.5.0-era sources. Do not use a version
 string as a capability claim; compile a probe and inspect the selected files.
 
 ## Build Path

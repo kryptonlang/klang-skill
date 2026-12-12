@@ -15,7 +15,7 @@ metadata:
   companion-skill: caveman
   related-skill: krypton
   verified-date: "2026-12-09"
-  observed-revision: "2.5.0-alpha"
+  observed-revision: "2.5.0"
   image-revision: "2026-12-08-aarch64"
 ---
 

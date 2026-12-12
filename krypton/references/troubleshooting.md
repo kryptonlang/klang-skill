@@ -324,10 +324,10 @@ certified probe baseline is **2.4.9** (macOS arm64). A newer checkout may fix
 closures, stdlib bugs, or import behavior. Re-test before carrying a workaround
 forward.
 
-### `check-macos.sh` fails on a 2.5.0-alpha checkout
+### `check-macos.sh` fails on a 2.5.0 checkout
 
 Observed on a local `~/Documents/GitHub/krypton` driver reporting
-`kcc version 2.5.0-alpha`: the `data` probe passes, but the Objective-K `model`
+`kcc version 2.5.0`: the `data` probe passes, but the Objective-K `model`
 probe exits with status **138** (`Probe did not pass: model (status 138)`).
 This is a finding about that development revision, not evidence that 2.4.9 is
 broken.

@@ -17,7 +17,7 @@ metadata:
   linux-companion-skill: kryptos
   macos-baseline: "2.4.9"
   verified-date: "2026-11-07"
-  observed-revision: "2.5.0-alpha"
+  observed-revision: "2.5.0"
   updated-date: "2026-12-09"
 ---
 
@@ -28,9 +28,9 @@ Normal builds emit machine code, not C. Objective-K replaces Objective-C
 source/compilation, not Apple's AppKit, Foundation, or libobjc runtime.
 
 Verified baseline: **macOS arm64 2.4.9**. KryptOS builds its Linux stack from
-the 2.5.0-alpha line; the Linux driver in an image may still report 2.4.4 even
+the 2.5.0 line; the Linux driver in an image may still report 2.4.4 even
 when paired with newer frontend and ELF files. A local
-`~/Documents/GitHub/krypton` checkout may now report **2.5.0-alpha** on macOS
+`~/Documents/GitHub/krypton` checkout may now report **2.5.0** on macOS
 arm64 too: treat it as a development revision, not a replacement baseline. The
 certified 2.4.9 probes are not guaranteed to pass there (see
 `references/troubleshooting.md`). KryptOS has x86_64 and AArch64 toolchain
@@ -240,7 +240,7 @@ Run from the skill repository, or use the runner's absolute path. It compiles
 and executes data, model, process and Foundation probes, compile-checks the GUI,
 and does not install software, sign releases, launch a GUI or contact a network.
 Optional `--bundle` checks bundling when the chosen root has the helper source.
-On a 2.5.0-alpha checkout it warns about the version mismatch; a probe failure
+On a 2.5.0 checkout it warns about the version mismatch; a probe failure
 there is a finding about that revision, not proof that 2.4.9 is broken. For
 generated source, use the compile/run harness described above.
 

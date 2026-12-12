@@ -7,7 +7,7 @@ Use this page before selecting imports, binaries, or runtime assumptions.
 | Platform | Baseline | Native output | UI/objective layer |
 | --- | --- | --- | --- |
 | macOS arm64 | Krypton 2.4.9 | Mach-O arm64 | Objective-K, `k:okui`, Choc/AppKit |
-| KryptOS Linux (x86_64/AArch64) | 2.5.0-alpha development line | Static ELF | Socam Wayland adapter; KapsuleUI; `libobjk` |
+| KryptOS Linux (x86_64/AArch64) | 2.5.0 development line | Static ELF | Socam Wayland adapter; KapsuleUI; `libobjk` |
 | Windows x86_64 | Krypton 2.3.0 | PE/COFF + `krypton_rt.dll` | Krypton/KryptScript; early Objective-K/Choc work |
 
 Version labels are not interchangeable. A Linux image may contain a 2.4.4
@@ -45,7 +45,7 @@ companion skill for the Linux app stack.
 
 ## Linux And KryptOS
 
-KryptOS is a Wayland-only Linux desktop built from the 2.5.0-alpha line. Linux
+KryptOS is a Wayland-only Linux desktop built from the 2.5.0 line. Linux
 drivers in the image have reported `2.4.4` while paired with newer frontend
 and ELF files, so treat release labels as local artifacts and inspect the
 actual seed, driver, backend, and stdlib. KryptOS ships x86_64 and AArch64
