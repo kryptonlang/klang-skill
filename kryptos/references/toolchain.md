@@ -20,6 +20,8 @@ for an app. It is not a macOS page; see the `krypton` skill for macOS 2.4.9.
 | `/usr/local/krypton/examples/smackui/` | SmackUI demos and tests |
 | `/usr/local/krypton/examples/libobjk/` | libobjk runtime tests |
 | `/usr/bin/kcc`, `/usr/bin/kr` | Krypton driver/runner when installed |
+| `/kapsules/kash` | KASH sealed shell kapsule (locked, hidden/unlisted) |
+| `/kapsules/kst` | kst KryptScript runner kapsule (locked, hidden/unlisted) |
 | `/usr/bin/klaunch` | `.kapp` launcher/validator/packer |
 | `/usr/bin/socam-demo` | headless Socam core smoke |
 | `/usr/bin/socam-kapp-demo` | two-window KApp demo |

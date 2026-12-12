@@ -12,7 +12,8 @@ column/action, image/menu/frame, lifecycle and text-snapshot APIs described here
 The macOS skill also covers native ABI boundaries, source/install-root selection,
 process capture, K-owned models, bundles and release verification. The
 `kryptos` companion covers the KryptOS Linux stack: Wayland-only static
-ELF, Socam `wl*`/`kapp*`, SmackUI, libobjk, `.kapp`/`.kip`, and seed→IR→
+ELF, Socam `wl*`/`kapp*`, SmackUI, libobjk, `.kapp`/`.kip`, the locked KASH/kst sealed shell entry
+points, and seed→IR→
 `elf_host` builds. Future checkout changes still need capability checks;
 macOS/Linux/Windows parity is not implied.
 

@@ -50,6 +50,13 @@ not gain these fixes through a stdlib override; rebuild or install the driver.
 | `kr --help` / `kr -h` | Runner help (POSIX + Windows) |
 | `kr --clear-cache` | Drop cached compiled scripts |
 
+On KryptOS the sealed runner is **kst** (`#!/kapsules/kst`); KASH
+(`/kapsules/kash`, `#!/kapsules/kash`) is the locked Kryptos system
+shell. Both are hidden/unlisted until Brian approves release. Naming:
+KASH all-caps in prose, lowercase in paths, kapsules under
+`/kapsules/<lowercase-name>`, sealed before first run. Stewardship:
+Krypton Foundation.
+
 `kr` compiles to a native binary (Mach-O on macOS arm64, ELF on Linux)
 and execs it directly — it does not rely on `kcc -r` arg forwarding.
 Scripts are cached by content hash under

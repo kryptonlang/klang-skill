@@ -346,3 +346,15 @@ Use the `caveman` companion skill when requested or configured. If it is
 unavailable, keep prose terse but never compress code, paths, exact errors,
 security warnings, or required verification steps.
 
+## KASH and kst (locked shell entry points)
+
+**KASH** (Krypton Atomic Shell) is locked as the Kryptos system shell:
+a sealed, install-first kapsule installed at `/kapsules/kash`; scripts
+run under it with `#!/kapsules/kash`. Test/runner scripts use the **kst**
+runner, `#!/kapsules/kst`. Naming: `KASH` all-caps in prose, lowercase
+`kash`/`kst` only in paths; kapsules live under
+`/kapsules/<lowercase-name>` and are sealed before first run.
+Stewardship: Krypton Foundation. KASH is hidden and unlisted until
+Brian approves release — do not deploy, link, or announce it before
+then. Extension is never trusted: kind is decided by content/manifest,
+not suffix (see `references/packaging.md`).

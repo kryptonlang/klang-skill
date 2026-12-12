@@ -187,3 +187,19 @@ hash separately if that matters.
 | Dock shows wrong identity | Use KApp with the bundle id, not bare `wlWindow` |
 | `.kip` rejected | `kip.meta` missing/type wrong, or no `kapsules/*.kapp` |
 | Desktop entry launches nothing | `Exec=klaunch run ...`, path valid, klaunch on PATH |
+
+## Naming rules and locked entry points
+
+Required extensions: `.kapp` bundles, `.kip` installers, `.kapsule`
+manifests, `.k` source, `.cfg` Kryptos config (standard). Config readers
+dual-read `<name>.cfg` and the legacy name during transition.
+**Extension is never trusted**: installers are detected by zstd magic
+content, bundles by the presence of `.kapsule`, never by suffix — a
+renamed `.kip` still installs and a text file named `.kip` is refused.
+
+Locked sealed entry points (hidden/unlisted until Brian approves
+release): **KASH** at `/kapsules/kash` (shebang `#!/kapsules/kash`,
+becomes the Kryptos system shell very soon) and the **kst** runner at
+`/kapsules/kst` (shebang `#!/kapsules/kst`). Naming: KASH all-caps in
+prose, lowercase in paths, kapsules under `/kapsules/<lowercase-name>`,
+sealed before first run. Stewardship: Krypton Foundation.
