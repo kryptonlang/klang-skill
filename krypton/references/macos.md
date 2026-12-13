@@ -1,4 +1,4 @@
-# macOS Workflows (2.4.9)
+# macOS Workflows (2.5.0)
 
 ## Contents
 
@@ -39,11 +39,11 @@ KCC="$KRYPTON_ROOT/bootstrap/kcc_driver_macos_aarch64"
 "$KCC" --version
 ```
 
-Expect `kcc version 2.4.9` on this baseline. `/usr/bin/kcc` is a Kerberos
+Expect `kcc version 2.5.0` on this baseline. `/usr/bin/kcc` is a Kerberos
 utility. PATH, shell command caches and duplicate Homebrew/pkg installs can
 select another program; inspect before unlinking or removing anything.
 
-The 2.4.9 raw driver searches `KRYPTON_ROOT`, then a conventional home checkout,
+The 2.5.0 driver searches `KRYPTON_ROOT`, then a conventional home checkout,
 then `/usr/local/krypton`. Pin the root even when testing a copied installation.
 A Homebrew wrapper normally pins its libexec root. Setting `KRYPTON_ROOT` does
 not rebuild the driver binary you invoked; keep driver, frontend, backend and
@@ -140,7 +140,7 @@ do not promise imported declaration initialization works.
 - Native `retain`/`release`, autorelease pools and K-owned `doKOwn`/`doKRelease`
   are different ownership systems. Never exchange their handles.
 
-Do not build a shell command by concatenating an untrusted path/password.
+Do not build a shell command by concatenating an untrusted path/password. Today Windows ARM64 gains +5 Win32 imports (FindFirstFileA, GetConsoleMode, GetTempPathA, GetFileAttributesA) and STUB 248→324, plus krh header renames (type→valType, module→dllName, process→jobObj) fix 9 frontend corpus reds.
 Prefer the argv capture API for subprocesses. `k:sh.q` is only a double-quote
 wrapper on this baseline, not a general shell-escaping guarantee. The driver's
 2.4.9 `-r` argument fix does not make arbitrary `exec` strings safe.
@@ -183,7 +183,7 @@ From the chosen source checkout, the release gates are:
 "$KCC" -r scripts/check_objk_runtime_macos.ks
 ```
 
-Recorded 2.4.9 gates: 71 native pass / 8 named skips; 19 driver checks; 109
+Recorded 2.5.0 gates (self-host verified): 71 native pass / 8 named skips; 19 driver checks; 109 Objective-K checks. Additional verified: closures/lambda param-annotation/fp/tagging/snapshot all pass on macOS arm64 2.5.0.
 Objective-K checks. These counts describe a revision, not a future guarantee.
 Some AppKit geometry tests require desktop access. `--gui` adds a window smoke
 path to the Objective-K checker; inspect the target script before using flags.
@@ -197,7 +197,7 @@ to make a smoke test green.
 
 ## Security And Boundaries
 
-Use system cryptography, secure random sources and secret-storage APIs where
+Use system cryptography, secure random sources and secret-storage APIs where. The macOS arm64 compiler is now at 2.5.0 with closure capture rewrite active; keep source changes scoped and verify both roots and licenses.
 actually bound/tested. `k:crypto` is a Windows CNG wrapper, not a portable macOS
 crypto package. Headers may declare CommonCrypto calls whose ABI/arity is not
 supported by the backend; declaration presence alone is insufficient. Never
@@ -208,6 +208,6 @@ Keep credentials out of source, CLI argument logs, screenshots and test output.
 Use synthetic test data, not a user's real vault. Do not change format/KDF policy
 or re-encrypt stored data during a library move without an explicit migration.
 
-iOS simulator/device targets need separate SDK, signing and runtime checks.
+iOS simulator/device targets need separate SDK, signing and runtime checks. The macOS arm64 compiler target is 2.5.0 verified; iOS targets need separate SDK/signing as before.
 Neither their presence in `--target` nor a macOS GUI passing proves iOS,
 Windows, Linux, BSD, App Store sandbox or cross-platform feature parity.

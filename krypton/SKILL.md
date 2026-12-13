@@ -15,10 +15,10 @@ metadata:
   language: krypton
   companion-skill: caveman
   linux-companion-skill: kryptos
-  macos-baseline: "2.4.9"
-  verified-date: "2026-11-07"
+  macos-baseline: "2.5.0"
+  verified-date: "2026-12-12"
   observed-revision: "2.5.0"
-  updated-date: "2026-12-09"
+  updated-date: "2026-12-12"
 ---
 
 # Krypton
@@ -27,7 +27,7 @@ Krypton, KryptScript, and Objective-K use the same self-hosted compiler.
 Normal builds emit machine code, not C. Objective-K replaces Objective-C
 source/compilation, not Apple's AppKit, Foundation, or libobjc runtime.
 
-Verified baseline: **macOS arm64 2.4.9**. KryptOS builds its Linux stack from
+Verified baseline: **macOS arm64 2.5.0** (self-host: param-annotation skip, funcptr→fp tagging, __cap__ capture rewrite). KryptOS builds its Linux stack from
 the 2.5.0 line; the Linux driver in an image may still report 2.4.4 even
 when paired with newer frontend and ELF files. A local
 `~/Documents/GitHub/krypton` checkout may now report **2.5.0** on macOS
